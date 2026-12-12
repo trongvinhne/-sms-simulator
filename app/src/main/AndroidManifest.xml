@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        Cố ý KHÔNG khai báo quyền nào: không SMS, không điện thoại/SIM,
+        Cố ý KHÔNG khai báo <uses-permission> nào: không SMS, không điện thoại/SIM,
         không danh bạ, không Internet.
         Hai dòng dưới chỉ loại bỏ quyền nội bộ mà thư viện AndroidX tự thêm vào.
     -->
@@ -13,6 +13,11 @@
     <uses-permission
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         tools:node="remove" />
+
+    <!-- Máy không SIM / không phần cứng điện thoại vẫn cài được. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
 
     <application
         android:allowBackup="false"
@@ -31,11 +36,61 @@
             </intent-filter>
         </activity>
 
+        <!--
+            Màn hình soạn tin. Khai báo SENDTO sms:/smsto:/mms:/mmsto: để Android
+            xem đây là ứng dụng SMS đủ điều kiện. Chỉ điền sẵn số và nội dung,
+            không bao giờ tự gửi.
+        -->
         <activity
             android:name=".ChatActivity"
-            android:exported="false"
+            android:exported="true"
             android:parentActivityName=".MainActivity"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SENDTO" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sms" />
+                <data android:scheme="smsto" />
+                <data android:scheme="mms" />
+                <data android:scheme="mmsto" />
+            </intent-filter>
+        </activity>
+
+        <!-- Thành phần bắt buộc của ứng dụng SMS mặc định. Tất cả đều KHÔNG làm gì. -->
+        <receiver
+            android:name=".SmsDeliverReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_DELIVER" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".MmsDeliverReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_WAP_PUSH">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.WAP_PUSH_DELIVER" />
+                <data android:mimeType="application/vnd.wap.mms-message" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".RespondViaMessageService"
+            android:exported="true"
+            android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.RESPOND_VIA_MESSAGE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="sms" />
+                <data android:scheme="smsto" />
+                <data android:scheme="mms" />
+                <data android:scheme="mmsto" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

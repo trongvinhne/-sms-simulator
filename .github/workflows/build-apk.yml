@@ -31,18 +31,51 @@ jobs:
           done
           exit 1
 
-      - name: Kiểm tra APK không có quyền nào
+      - name: Kiểm tra APK
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -f "$APK"
-          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
-          echo "== Quyền khai báo trong APK =="
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          AAPT="$BT/aapt"
+
+          echo "== Quyền khai báo trong APK (phải không có) =="
           "$AAPT" dump permissions "$APK" | tee permissions.txt
           if grep -E "uses-permission|permission:" permissions.txt | grep -v "^package:"; then
             echo "LỖI: APK có khai báo quyền, không được phép."
             exit 1
           fi
           echo "OK: APK không khai báo quyền nào."
+
+          echo "== Thông tin tương thích =="
+          "$AAPT" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|native-code|uses-feature" || true
+          if "$AAPT" dump badging "$APK" | grep -q "native-code"; then
+            echo "Có mã native (ABI cụ thể)";
+          else
+            echo "OK: thuần Java, chạy trên mọi ABI (Samsung A12 là arm64/armv7)."
+          fi
+
+          echo "== Chữ ký APK =="
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | head -8
+
+          echo "== Thành phần ứng dụng SMS mặc định =="
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > manifest.txt
+          need() { grep -q "$1" manifest.txt && echo "OK: $1" || { echo "THIẾU: $1"; exit 1; }; }
+          need 'android.provider.Telephony.SMS_DELIVER'
+          need 'android.permission.BROADCAST_SMS'
+          need 'android.provider.Telephony.WAP_PUSH_DELIVER'
+          need 'android.permission.BROADCAST_WAP_PUSH'
+          need 'application/vnd.wap.mms-message'
+          need 'android.intent.action.RESPOND_VIA_MESSAGE'
+          need 'android.permission.SEND_RESPOND_VIA_MESSAGE'
+          need 'android.intent.action.SENDTO'
+          need '"smsto"'
+          need '"mmsto"'
+
+          echo "== Không có API gửi SMS / SIM / danh bạ trong mã =="
+          if grep -rEn "SmsManager|TelephonyManager|ContactsContract|sendTextMessage" app/src/main/java; then
+            echo "LỖI: phát hiện API bị cấm"; exit 1
+          fi
+          echo "OK"
 
       - name: Tải APK lên Artifacts
         uses: actions/upload-artifact@v4
@@ -51,3 +84,34 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
+
+  emulator-test:
+    name: Thử cài trên giả lập Android 11
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Tải APK vừa build
+        uses: actions/download-artifact@v4
+        with:
+          name: SMS-Simulator-debug-apk
+          path: apk
+
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Chạy giả lập Android 11 và kiểm tra
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash scripts/emulator-test.sh apk/app-debug.apk

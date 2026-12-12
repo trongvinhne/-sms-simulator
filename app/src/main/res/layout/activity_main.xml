@@ -19,6 +19,33 @@
             app:subtitle="@string/toolbar_subtitle"
             app:titleTextColor="@color/on_surface"
             app:subtitleTextColor="@color/on_surface_variant" />
+
+        <LinearLayout
+            android:id="@+id/default_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/banner_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/default_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/banner_text"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btn_set_default"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/set_default" />
+        </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView

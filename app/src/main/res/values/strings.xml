@@ -15,6 +15,10 @@
     <string name="error_empty_message">Vui lòng nhập nội dung tin nhắn</string>
     <string name="delete_title">Xóa cuộc trò chuyện?</string>
     <string name="delete_message">Toàn bộ tin nhắn mô phỏng với %1$s sẽ bị xóa khỏi thiết bị.</string>
+    <string name="default_not_set">Chưa là ứng dụng SMS mặc định. Ứng dụng vẫn chỉ mô phỏng.</string>
+    <string name="default_is_set">Đang là ứng dụng SMS mặc định (chỉ mô phỏng, không nhận hay gửi tin thật).</string>
+    <string name="set_default">Đặt mặc định</string>
+    <string name="default_unavailable">Máy này không hỗ trợ đặt ứng dụng SMS mặc định.</string>
     <string name="delete">Xóa</string>
     <string name="cancel">Hủy</string>
 </resources>

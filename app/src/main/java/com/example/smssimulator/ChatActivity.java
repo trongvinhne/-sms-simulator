@@ -1,5 +1,7 @@
 package com.example.smssimulator;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -11,10 +13,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Màn hình soạn tin / cuộc trò chuyện.
- * Bấm Gửi chỉ ghi tin nhắn vào cơ sở dữ liệu cục bộ: không gọi SmsManager,
+ * Bấm Gửi chỉ ghi tin nhắn vào cơ sở dữ liệu cục bộ: không gọi API gửi SMS,
  * không dùng mạng, không đọc SIM hay danh bạ.
  */
 public class ChatActivity extends AppCompatActivity {
@@ -60,6 +63,12 @@ public class ChatActivity extends AppCompatActivity {
         if (address == null) {
             address = getIntent().getStringExtra(EXTRA_ADDRESS);
         }
+        if (address == null) {
+            address = addressFromSmsUri(getIntent().getData());
+        }
+        if (savedInstanceState == null) {
+            prefillBodyFromIntent();
+        }
 
         if (address == null) {
             getSupportActionBar().setTitle(R.string.new_message);
@@ -82,6 +91,39 @@ public class ChatActivity extends AppCompatActivity {
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    /**
+     * Lấy số từ liên kết sms:/smsto:/mms:/mmsto: do ứng dụng khác mở tới.
+     * Chỉ điền sẵn, không gửi. Số không hợp lệ thì bỏ qua.
+     */
+    private static String addressFromSmsUri(Uri uri) {
+        if (uri == null || uri.getScheme() == null) return null;
+        String scheme = uri.getScheme().toLowerCase(Locale.ROOT);
+        if (!scheme.equals("sms") && !scheme.equals("smsto")
+                && !scheme.equals("mms") && !scheme.equals("mmsto")) {
+            return null;
+        }
+        String ssp = uri.getSchemeSpecificPart();
+        if (ssp == null) return null;
+        int q = ssp.indexOf('?');
+        if (q >= 0) ssp = ssp.substring(0, q);
+        int comma = ssp.indexOf(',');          // nhiều người nhận: lấy người đầu tiên
+        if (comma >= 0) ssp = ssp.substring(0, comma);
+        String normalized = Utils.normalizePhone(ssp);
+        return Utils.isValidPhone(normalized) ? normalized : null;
+    }
+
+    /** Điền sẵn nội dung (sms_body / EXTRA_TEXT) vào ô soạn tin, giới hạn độ dài. */
+    private void prefillBodyFromIntent() {
+        Intent in = getIntent();
+        String body = in.getStringExtra("sms_body");
+        if (body == null) body = in.getStringExtra(Intent.EXTRA_TEXT);
+        if (body != null && !body.isEmpty()) {
+            if (body.length() > 1000) body = body.substring(0, 1000);
+            messageInput.setText(body);
+            messageInput.setSelection(messageInput.getText().length());
+        }
     }
 
     private void showConversation(String addr) {
