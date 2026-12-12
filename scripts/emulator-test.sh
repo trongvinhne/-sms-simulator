@@ -25,7 +25,7 @@ sleep 3
 adb shell pidof "$PKG" >/dev/null || fail "ứng dụng không chạy"
 
 echo "== Mở liên kết sms: (chỉ điền sẵn, không gửi) =="
-adb shell am start -W -a android.intent.action.SENDTO -d "sms:0912345678" --es sms_body "xin chao" \
+adb shell am start -W -a android.intent.action.SENDTO -d "sms:0912345678" --es sms_body xin_chao \
   || fail "không mở được liên kết sms:"
 sleep 2
 adb shell dumpsys activity activities | grep -m3 "mResumedActivity\|topResumedActivity"
@@ -34,21 +34,21 @@ adb shell dumpsys activity activities | grep -q "$PKG/.ChatActivity" || fail "Ch
 echo "== Thành phần SMS mà hệ thống nhận diện =="
 adb shell cmd package query-receivers --brief -a android.provider.Telephony.SMS_DELIVER | tee /tmp/r1.txt
 grep -q "$PKG" /tmp/r1.txt || fail "SMS_DELIVER receiver không được nhận diện"
-adb shell cmd package query-receivers --brief -a android.provider.Telephony.WAP_PUSH_DELIVER | tee /tmp/r2.txt
+adb shell cmd package query-receivers --brief -a android.provider.Telephony.WAP_PUSH_DELIVER -t application/vnd.wap.mms-message | tee /tmp/r2.txt
 grep -q "$PKG" /tmp/r2.txt || fail "WAP_PUSH_DELIVER receiver không được nhận diện"
 adb shell cmd package query-services --brief -a android.intent.action.RESPOND_VIA_MESSAGE -d sms:123 | tee /tmp/r3.txt
 grep -q "$PKG" /tmp/r3.txt || fail "RESPOND_VIA_MESSAGE service không được nhận diện"
 
-echo "== Vai trò SMS: người giữ vai trò trước khi gán =="
-adb shell cmd role get-role-holders --user 0 android.app.role.SMS
+role_dump() { adb shell dumpsys role | tr -d '\r' | grep -A4 "android.app.role.SMS"; }
+echo "== Vai trò SMS trước khi gán =="
+role_dump
 
 echo "== Gán ứng dụng làm SMS mặc định =="
 adb shell cmd role add-role-holder --user 0 android.app.role.SMS "$PKG"
 sleep 3
-HOLDERS=$(adb shell cmd role get-role-holders --user 0 android.app.role.SMS | tr -d '\r')
-echo "Người giữ vai trò SMS: $HOLDERS"
-echo "$HOLDERS" | grep -q "$PKG" || fail "ứng dụng chưa trở thành SMS mặc định"
-echo "sms_default_application = $(adb shell settings get secure sms_default_application | tr -d '\r')"
+echo "== Vai trò SMS sau khi gán =="
+role_dump
+role_dump | grep -q "$PKG" || fail "ứng dụng chưa trở thành SMS mặc định"
 
 echo "== Mở lại ứng dụng khi đã là mặc định =="
 adb logcat -c
