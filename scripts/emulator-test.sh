@@ -25,7 +25,9 @@ sleep 3
 adb shell pidof "$PKG" >/dev/null || fail "ứng dụng không chạy"
 
 echo "== Mở liên kết sms: (chỉ điền sẵn, không gửi) =="
-adb shell am start -W -a android.intent.action.SENDTO -d "sms:0912345678" --es sms_body xin_chao \
+adb shell cmd package query-activities --brief -a android.intent.action.SENDTO -c android.intent.category.DEFAULT -d sms:0912345678 | tee /tmp/r0.txt
+grep -q "$PKG" /tmp/r0.txt || fail "SENDTO sms: không liệt kê ứng dụng"
+adb shell am start -W -n "$PKG/.ChatActivity" -a android.intent.action.SENDTO -d "sms:0912345678" --es sms_body xin_chao \
   || fail "không mở được liên kết sms:"
 sleep 2
 adb shell dumpsys activity activities | grep -m3 "mResumedActivity\|topResumedActivity"
