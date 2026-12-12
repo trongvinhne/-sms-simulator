@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#A8C7FA</color>
+    <color name="on_brand">#062E6F</color>
+    <color name="surface">#131314</color>
+    <color name="on_surface">#E3E3E3</color>
+    <color name="on_surface_variant">#C4C7C5</color>
+    <color name="bubble_out">#0842A0</color>
+    <color name="bubble_out_text">#FFFFFF</color>
+    <color name="input_bg">#1E1F20</color>
+    <color name="avatar_bg">#0842A0</color>
+    <color name="avatar_fg">#D3E3FD</color>
+    <color name="banner_bg">#3A3000</color>
+    <color name="banner_text">#FFE08A</color>
+    <color name="ic_launcher_background">#0B57D0</color>
+</resources>

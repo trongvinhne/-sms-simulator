@@ -1,0 +1,47 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cài Gradle (cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK debug
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Kiểm tra APK không có quyền nào
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          echo "== Quyền khai báo trong APK =="
+          "$AAPT" dump permissions "$APK" | tee permissions.txt
+          if grep -E "uses-permission|permission:" permissions.txt | grep -v "^package:"; then
+            echo "LỖI: APK có khai báo quyền, không được phép."
+            exit 1
+          fi
+          echo "OK: APK không khai báo quyền nào."
+
+      - name: Tải APK lên Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMS-Simulator-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90

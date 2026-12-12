@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SMS Simulator</string>
+    <string name="toolbar_subtitle">Mô phỏng – không gửi SMS thật</string>
+    <string name="start_chat">Bắt đầu trò chuyện</string>
+    <string name="new_message">Tin nhắn mới</string>
+    <string name="empty_conversations">Chưa có cuộc trò chuyện nào.\nBấm \"Bắt đầu trò chuyện\" để thử.</string>
+    <string name="to_hint">Đến: nhập số điện thoại</string>
+    <string name="message_hint">Tin nhắn văn bản</string>
+    <string name="send">Gửi</string>
+    <string name="simulation_banner">Chế độ mô phỏng: tin nhắn chỉ lưu trên thiết bị này, không gửi đến người nhận.</string>
+    <string name="status_sent_simulated">Đã gửi · MÔ PHỎNG · %1$s</string>
+    <string name="preview_you">Bạn: %1$s</string>
+    <string name="error_invalid_number">Số điện thoại không hợp lệ (3–15 chữ số, có thể bắt đầu bằng +)</string>
+    <string name="error_empty_message">Vui lòng nhập nội dung tin nhắn</string>
+    <string name="delete_title">Xóa cuộc trò chuyện?</string>
+    <string name="delete_message">Toàn bộ tin nhắn mô phỏng với %1$s sẽ bị xóa khỏi thiết bị.</string>
+    <string name="delete">Xóa</string>
+    <string name="cancel">Hủy</string>
+</resources>
